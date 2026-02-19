@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SCORM Packager</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .container {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      max-width: 900px;
+      width: 100%;
+      padding: 40px;
+    }
+    h1 { color: #333; margin-bottom: 10px; font-size: 28px; }
+    .subtitle { color: #666; margin-bottom: 30px; font-size: 14px; }
+    .form-group { margin-bottom: 20px; }
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #333;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 13px;
+      transition: border-color 0.3s;
+    }
+    input[type="text"]:focus, textarea:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+    textarea { min-height: 300px; resize: vertical; }
+    .button-group { display: flex; gap: 12px; margin-top: 25px; }
+    button {
+      flex: 1;
+      padding: 14px 24px;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    }
+    .btn-secondary { background: #f5f5f5; color: #333; }
+    .btn-secondary:hover { background: #e0e0e0; }
+    .info-box {
+      background: #f0f4ff;
+      border-left: 4px solid #667eea;
+      padding: 15px;
+      margin-bottom: 25px;
+      border-radius: 4px;
+      font-size: 14px;
+      color: #333;
+    }
+    .info-box strong { display: block; margin-bottom: 5px; color: #667eea; }
+    .prompt-box {
+      background: #f0f9ff;
+      border-left: 4px solid #3b82f6;
+      padding: 15px;
+      margin-bottom: 20px;
+      border-radius: 4px;
+      font-size: 13px;
+      color: #333;
+    }
+    .prompt-box.warning {
+      background: #fffbeb;
+      border-left-color: #f59e0b;
+    }
+    .prompt-box strong {
+      display: block;
+      margin-bottom: 10px;
+      color: #1e40af;
+      font-size: 14px;
+    }
+    .prompt-box.warning strong {
+      color: #d97706;
+    }
+    .code-block {
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      padding: 12px;
+      font-family: monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      color: #1f2937;
+      margin-bottom: 10px;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+    .copy-btn {
+      background: #3b82f6;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .copy-btn:hover {
+      background: #2563eb;
+      transform: translateY(-1px);
+    }
+    .status {
+      margin-top: 20px;
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 14px;
+      display: none;
+    }
+    .status.success {
+      background: #d4edda;
+      border: 1px solid #c3e6cb;
+      color: #155724;
+      display: block;
+    }
+    .status.error {
+      background: #f8d7da;
+      border: 1px solid #f5c6cb;
+      color: #721c24;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎓 SCORM Packager</h1>
+    <p class="subtitle">Convert AI-generated activities into Moodle-ready SCORM packages</p>
+    
+    <div class="info-box">
+      <strong>How to use:</strong>
+      1. Paste your HTML code from Claude artifacts or any AI tool<br>
+      2. Give your activity a name<br>
+      3. Click "Generate SCORM Package"<br>
+      4. Upload the downloaded .zip file directly to Moodle
+    </div>
+
+    <div class="prompt-box">
+      <strong>💡 Whenever you generate AI content, include this prompt:</strong>
+      <div class="code-block">When the activity is complete, add this EXACT code to send the score to the SCORM wrapper:
+
+window.parent.postMessage({ type: "scormScore", score: YOUR_SCORE_HERE }, "*");
+window.parent.postMessage({ type: "scormComplete" }, "*");
+
+Replace YOUR_SCORE_HERE with the variable that holds the final score as a percentage (0-100).
+
+IMPORTANT: Use exactly 'scormScore' and 'scormComplete' as the type values - do not change these.</div>
+      <button class="copy-btn" onclick="copyPrompt('initial', event)">📋 Copy Prompt</button>
+    </div>
+
+    <div class="prompt-box warning">
+      <strong>⚠️ If you forgot to include SCORM tracking in your activity, ask your AI tool to modify it:</strong>
+      <div class="code-block">Please modify this activity to send score and completion data to a SCORM wrapper. Add this code at the point where the activity finishes and the final score is calculated:
+
+window.parent.postMessage({ type: "scormScore", score: [INSERT_SCORE_VARIABLE] }, "*");
+window.parent.postMessage({ type: "scormComplete" }, "*");
+
+Replace [INSERT_SCORE_VARIABLE] with whatever variable currently holds the final score percentage (0-100). The score must be a number between 0 and 100.
+
+Make sure to use EXACTLY 'scormScore' and 'scormComplete' as the message types - these exact strings are required for the SCORM wrapper to work.</div>
+      <button class="copy-btn" onclick="copyPrompt('modify', event)">📋 Copy Prompt</button>
+    </div>
+
+    <div class="form-group">
+      <label for="activityName">Activity Name (for the SCORM package)</label>
+      <input type="text" id="activityName" placeholder="e.g., Simple Drag and Drop Activity" value="AI Activity">
+    </div>
+    
+    <div class="form-group">
+      <label for="htmlCode">HTML Code (paste your entire artifact code here)</label>
+      <textarea id="htmlCode" placeholder="Paste your HTML code here..."></textarea>
+    </div>
+    
+    <div class="button-group">
+      <button class="btn-primary" id="generateBtn">📦 Generate SCORM Package</button>
+      <button class="btn-secondary" id="clearBtn">🗑️ Clear</button>
+    </div>
+    
+    <div id="status" class="status"></div>
+  </div>
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="packager.js"></script>
+  
+  <script>
+    const prompts = {
+      initial: `"When the activity is complete, add this EXACT code to send the score to the SCORM wrapper:
+
+window.parent.postMessage({ type: "scormScore", score: YOUR_SCORE_HERE }, "*");
+window.parent.postMessage({ type: "scormComplete" }, "*");
+
+Replace YOUR_SCORE_HERE with the variable that holds the final score as a percentage (0-100).
+
+IMPORTANT: Use exactly 'scormScore' and 'scormComplete' as the type values - do not change these."`,
+      
+      modify: `"Please modify this activity to send score and completion data to a SCORM wrapper. Add this code at the point where the activity finishes and the final score is calculated:
+
+window.parent.postMessage({ type: "scormScore", score: [INSERT_SCORE_VARIABLE] }, "*");
+window.parent.postMessage({ type: "scormComplete" }, "*");
+
+Replace [INSERT_SCORE_VARIABLE] with whatever variable currently holds the final score percentage (0-100). The score must be a number between 0 and 100.
+
+Make sure to use EXACTLY 'scormScore' and 'scormComplete' as the message types - these exact strings are required for the SCORM wrapper to work."`
+    };
+    
+    function copyPrompt(type, event) { // add event parameter here
+      const text = prompts[type];
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = event.target;
+        const originalText = btn.textContent;
+        btn.textContent = '✅ Copied!';
+        btn.style.background = '#10b981';
+        setTimeout(() => {
+          btn.textContent = originalText;
+          btn.style.background = '';
+        }, 2000);
+      }).catch(err => {
+        alert('Failed to copy. Please copy manually.');
+      });
+    }
+  </script>
+</body>
+</html>
